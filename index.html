@@ -1104,6 +1104,10 @@ async function joinSave(){
  meId=r.data;try{sessionStorage.setItem('ay_joined','1')}catch(x){}try{localStorage.setItem('ay_me',meId)}catch(x){}
  await load();await syncMe();$('#ov').classList.remove('lock');$('#ov').hidden=true;render();toast(tt('บันทึกชื่อและอาชีพแล้ว','Name and class saved'));
 }
+function auBlock(msg){
+ const t=(msg.match(/\d\d\/\d\d \d\d:\d\d/)||[''])[0];
+ show(`<style>.xm{display:block;margin:4px auto 8px;animation:xs .4s .8s}.xm *{fill:none;stroke:#ef5b5b;stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:xd .4s forwards}.xm path+path{animation-delay:.55s}.xm path:first-of-type{animation-delay:.35s}@keyframes xd{to{stroke-dashoffset:0}}@keyframes xs{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}</style><div style="text-align:center;max-width:320px"><svg class="xm" width="84" height="84" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" pathLength="1"/><path d="M22 22L42 42" pathLength="1"/><path d="M42 22L22 42" pathLength="1"/></svg><h3 style="margin:8px 0 4px">ยังลงประมูลไม่ได้</h3><p class="sub">ต้องเข้ากิลด์ครบ 72 ชั่วโมงก่อน${t?`<br>ลงได้ ${t} น. (เวลาไทย)`:''}</p><h3 style="margin:16px 0 4px">You can't join yet</h3><p class="sub">You must be in the guild for 72 hours.${t?`<br>Available from ${t} (GMT+7)`:''}</p></div>`);
+}
 async function postLogin(){
  let ret=null;try{ret=JSON.parse(localStorage.getItem('ay_ret')||'null');localStorage.removeItem('ay_ret')}catch(e){}
  if(!ret||!mu)return;
@@ -1294,7 +1298,7 @@ function auText(d){
 }
 async function auAct(a,t){
  const d=auTarget();if(!sb||!d||auBusy)return;
- const rpc=async(fn,args,ok)=>{auBusy=true;const r=await sb.rpc(fn,args);auBusy=false;if(r.error){toast(r.error.message+(/function|does not exist|schema cache/i.test(r.error.message)?' ('+tt('ยังไม่ได้รัน SQL ใน Supabase?','Did you run the SQL in Supabase?')+')':''));return null}if(ok)toast(ok);await auLoad();render();return r};
+ const rpc=async(fn,args,ok)=>{auBusy=true;const r=await sb.rpc(fn,args);auBusy=false;if(r.error&&/72 ชม/.test(r.error.message)){auBlock(r.error.message);return}if(r.error){toast(r.error.message+(/function|does not exist|schema cache/i.test(r.error.message)?' ('+tt('ยังไม่ได้รัน SQL ใน Supabase?','Did you run the SQL in Supabase?')+')':''));return null}if(ok)toast(ok);await auLoad();render();return r};
  const sigs=auSigs(d);
  if(a==='au-add'){
   const id=cbResolve('au'),m=id&&mem(id),e=$('#aum');

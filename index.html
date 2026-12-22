@@ -1076,6 +1076,36 @@ async function ignSave(){
  if(!meId){const mm=M.find(x=>x.n.toLowerCase()===v.toLowerCase());if(mm){meId=mm.id;try{localStorage.setItem('ay_me',meId)}catch(e2){}syncMe()}}
  const n=gateNext;gateNext='';await trLoad();render();if(n==='sell'||n==='buy')sellBox(n);
 }
+// ----- Pop-up สมาชิกใหม่ -----
+async function joinCheck(){
+ if(!sb||edit)return;
+ $('#ov').classList.remove('lock');
+ if(!mu){if(!user){show(`<h3 style="margin:12px 0 4px">${tt('เพิ่งเข้ากิลด์ใหม่?','New to the guild?')}</h3><p class="sub">${tt('เข้าสู่ระบบด้วย Discord เพื่อใส่ชื่อ IGN และอาชีพของคุณ','Log in with Discord to add your IGN and class.')}</p><button class="mini" onclick="dcLogin()">${tt('เข้าสู่ระบบด้วย Discord','Log in with Discord')}</button> <button class="mini" onclick="loginBox()">Officer</button>`);joinLock()}return}
+ if(mp&&mp.member_id&&M.some(x=>x.id===mp.member_id))return;
+ show(`<h3 style="margin:12px 0 4px">${tt('ยินดีต้อนรับสมาชิกใหม่','Welcome to the guild')}</h3><p><label>IGN<br><input id="jn" maxlength="24" value="${esc(mp&&mp.ign||'')}"></label></p><p><label>${tt('อาชีพล่าสุด','Current class')}<br><select id="jc"><option value="">${tt('เลือกอาชีพ','Select class')}</option>${CLORDER.map(k=>`<option value="${k}">${CL[k][0]}</option>`).join('')}</select></label></p><p class="err" id="je"></p><button class="mini" onclick="joinSave()">${tt('บันทึก','Save')}</button>`);joinLock();
+}
+function joinLock(){
+ const o=$('#ov');
+ o.querySelector('.box').insertAdjacentHTML('afterbegin',`<div style="text-align:right">${['th','en'].map(l=>`<button class="mini" onclick="joinLang('${l}')"${l===lang?' style="border-color:currentColor"':''}>${l.toUpperCase()}</button>`).join(' ')}</div>`);o.classList.add('lock');o.querySelector('.box').dataset.gate='1';
+ if(o.dataset.watch)return;o.dataset.watch='1';
+ document.head.insertAdjacentHTML('beforeend','<style>#ov.lock [data-act="close"]{display:none}</style>');
+ new MutationObserver(()=>{if(!o.hidden||!o.classList.contains('lock'))return;if(o.querySelector('[data-gate]'))o.hidden=false;else joinCheck()}).observe(o,{attributes:true,attributeFilter:['hidden']});
+}
+async function joinLang(l){
+ const n=$('#jn'),c=$('#jc'),v=n&&n.value,k=c&&c.value;setLang(l);await joinCheck();
+ if(n&&$('#jn')){$('#jn').value=v;$('#jc').value=k}
+}
+async function joinSave(){
+ const n=$('#jn').value.trim().replace(/\s+/g,' '),c=$('#jc').value,e=$('#je');
+ if(n.length<2||n.length>24){e.textContent=tt('ชื่อต้องยาว 2-24 ตัวอักษร','Name must be 2-24 characters');return}
+ if(!c){e.textContent=tt('กรุณาเลือกอาชีพ','Please select a class');return}
+ let r=await sb.rpc('save_profile',{p_ign:n});
+ if(r.error){e.textContent=r.error.code==='23505'?tt('ชื่อนี้มีคนใช้แล้ว','This name is already taken'):r.error.message;return}
+ r=await sb.rpc('join_guild',{p_name:n,p_cls:c});
+ if(r.error){e.textContent=r.error.message;return}
+ meId=r.data;try{localStorage.setItem('ay_me',meId)}catch(x){}
+ await loadProfile();await syncMe();await load();$('#ov').hidden=true;render();toast(tt('เพิ่มชื่อในรายชื่อสมาชิกแล้ว','You are now on the member list'));
+}
 async function postLogin(){
  let ret=null;try{ret=JSON.parse(localStorage.getItem('ay_ret')||'null');localStorage.removeItem('ay_ret')}catch(e){}
  if(!ret||!mu)return;
@@ -1417,7 +1447,7 @@ function setLang(l){if(l!=='th'&&l!=='en')return;lang=l;try{localStorage.setItem
  applyLang();
  if(CFG.url.startsWith('http')&&window.supabase){
   sb=supabase.createClient(CFG.url,CFG.key,{auth:{flowType:'pkce',detectSessionInUrl:true}});
-  await checkEditor();await load();await postLogin();if(page==='tr')await trLoad();if(page==='mem')pfLoad();
+  await checkEditor();await load();await postLogin();await joinCheck();if(page==='tr')await trLoad();if(page==='mem')pfLoad();
   setInterval(()=>{if(!edit&&!document.hidden)load()},60000);
  }
  render();

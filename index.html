@@ -473,7 +473,7 @@ function nextWar(mode){
  return '';
 }
 const blankA=()=>({gl:{m:Array(40).fill(null),s:Array(40).fill(null)},ov:{m:Array(40).fill(null),s:Array(40).fill(null)}});
-let sb=null,M=[],A=blankA(),T={},edit=false,user=null,mu=null,mp=null,tab='gl',page='war',bd='m',po=false,held=null,q='',fc='',fq='',clr=false,dl=null;
+let sb=null,M=[],A=blankA(),T={},edit=false,user=null,mu=null,mp=null,tab='gl',page='home',bd='m',po=false,held=null,q='',fc='',fq='',clr=false,dl=null;
 let cpy=false;
 let msub='pf',mcls='',ccid='';try{ccid=localStorage.getItem('ay_cc')||''}catch(e){}
 const tt=(th,en,...a)=>(lang==='en'?en:th).replace(/\{(\d)\}/g,(m,i)=>a[i]);
@@ -605,7 +605,7 @@ function statsView(){
 }
 function render(){
  $('#nav').innerHTML=navHTML();
- $('#view').innerHTML=!sb?('<p class="sub">'+tl('ยังไม่ได้ตั้งค่า Supabase: เปิดไฟล์ index.html แล้วใส่ Project URL กับ anon key ที่ด้านบนของสคริปต์')+'</p>'):page==='mem'?memView():page==='st'?statsView():page==='rn'?renameView():page==='lv'?leaveView():page==='au'?auView():page==='wp'?wpView():page==='tr'?tradeView():page==='me'?`<div class="list">${meCard(1)}<input id="fq" class="big" placeholder="${tl('พิมพ์ชื่อตัวละครของคุณ')}" value="${esc(fq)}"><div id="fr">${findRes()}</div></div>`:war(tab);
+ $('#view').innerHTML=!sb?('<p class="sub">'+tl('ยังไม่ได้ตั้งค่า Supabase: เปิดไฟล์ index.html แล้วใส่ Project URL กับ anon key ที่ด้านบนของสคริปต์')+'</p>'):page==='home'?homeView():page==='mem'?memView():page==='st'?statsView():page==='rn'?renameView():page==='lv'?leaveView():page==='au'?auView():page==='wp'?wpView():page==='tr'?tradeView():page==='me'?`<div class="list">${meCard(1)}<input id="fq" class="big" placeholder="${tl('พิมพ์ชื่อตัวละครของคุณ')}" value="${esc(fq)}"><div id="fr">${findRes()}</div></div>`:war(tab);
  $('#view').insertAdjacentHTML('beforeend',offLink());authUI();
  const h=$('#held');
  if(edit&&held&&mem(held.id)){const m=mem(held.id);h.innerHTML=`${ic(m.c)}<b>${esc(m.n)}</b><select id="hc">${opts(m.c)}</select><span class="sub">${tl('แตะช่องในปาร์ตี้เพื่อวาง')}</span>${held.b?('<button class="mini" data-act="rm">'+tl('ถอดออกจากปาร์ตี้')+'</button>'):''}<button class="mini" data-act="cancel">${tl('ยกเลิก')}</button>`;h.style.display='flex'}
@@ -613,7 +613,7 @@ function render(){
  document.body.classList.toggle('holding',!!(edit&&held));
  try{const np=pathOf(),hh=/^#(auction|designed|trade|market)/i.test(location.hash)?'':location.hash;if(location.pathname!==np||hh!==location.hash)history.replaceState(null,'',np+location.search+hh)}catch(e){}
 }
-function pathOf(){return page==='war'?(tab==='ov'?'/overrun':'/guild-league'):page==='wp'?'/war-plan':page==='me'?'/search':page==='lv'?'/leave':page==='tr'?(tkind==='buy'?'/wanted':'/trade'):page==='au'?'/auction':page==='st'?'/stats':page==='rn'?'/rename':page==='mem'?(msub==='list'?'/members':msub==='cls'?'/class':msub==='rn'?'/rename':'/profile'):'/'}
+function pathOf(){return page==='war'?(tab==='ov'?'/overrun':'/guild-league'):page==='wp'?'/war-plan':page==='me'?'/search':page==='lv'?'/leave':page==='tr'?(tkind==='buy'?'/wanted':'/trade'):page==='au'?'/auction':page==='st'?'/stats':page==='rn'?'/rename':page==='mem'?(msub==='list'?'/members':msub==='cls'?'/class':msub==='rn'?'/rename':'/profile'):'/home'}
 function setSlot(mode,b,i,id){
  A[mode][b][i]=id||null;
  return run(id?sb.from('slots').upsert({mode,board:b,pos:i,member_id:id}):sb.from('slots').delete().match({mode,board:b,pos:i}));
@@ -752,7 +752,7 @@ document.addEventListener('click',e=>{
  else if(a==='ecls'&&edit){const m=mem(t.dataset.id);if(m)show(`<h3 style="margin:12px 0 8px">${esc(m.n)} · ${tt('แก้อาชีพ','Edit class')}</h3><div class="cgrid">${CLORDER.map(k=>`<button class="cgi${k===m.c?' cur':''}" data-act="ecpick" data-id="${m.id}" data-k="${k}">${ic(k)}<span>${CL[k][0]}</span></button>`).join('')}</div>`)}
  else if(a==='ecpick'&&edit){setClass(t.dataset.id,t.dataset.k);$('#ov').hidden=true}
  else if(a==='rlog')showLog()
- else if(a==='home'){page='war';tab='gl';bd='m';held=null;po=false;q='';fc='';clr=false;cpy=false;$('#ov').hidden=true;render();scrollTo(0,0)}
+ else if(a==='home'){page='home';tab='gl';bd='m';held=null;po=false;q='';fc='';clr=false;cpy=false;$('#ov').hidden=true;render();scrollTo(0,0)}
  else if(a==='lvadd')doLeave()
  else if(a==='setme'){meId=t.dataset.id;try{localStorage.setItem('ay_me',meId)}catch(e){}const mm=mem(meId);toast((mm?mm.n:'')+' · '+tl('ตั้งเป็นตัวฉันแล้ว'));syncMe();render()}
  else if(a==='unme'){meId='';try{localStorage.removeItem('ay_me')}catch(e){}syncMe();render()}
@@ -1078,10 +1078,11 @@ async function ignSave(){
 }
 // ----- Pop-up สมาชิกใหม่ -----
 async function joinCheck(){
- if(!sb||edit||user)return;
  $('#ov').classList.remove('lock');
- if(meId&&M.some(x=>x.id===meId))return;
- show(`<h3 style="margin:12px 0 4px">${tt('ยินดีต้อนรับสมาชิกใหม่','Welcome to the guild')}</h3><p><label>IGN<br><input id="jn" maxlength="24"></label></p><p><label>${tt('อาชีพล่าสุด','Current class')}<br><select id="jc"><option value="">${tt('เลือกอาชีพ','Select class')}</option>${CLORDER.map(k=>`<option value="${k}">${CL[k][0]}</option>`).join('')}</select></label></p><p class="err" id="je"></p><button class="mini" onclick="joinSave()">${tt('บันทึก','Save')}</button> <button class="mini" onclick="loginBox()">Officer</button>`);joinLock();
+ if(!sb)return;
+ let done=false;try{done=!!sessionStorage.getItem('ay_joined')}catch(e){}
+ if(done)return;
+ show(`<h3 style="margin:12px 0 4px">${tt('ยินดีต้อนรับสมาชิกใหม่','Welcome to the guild')}</h3><p><label>IGN<br><input id="jn" maxlength="24" value="${esc((M.find(x=>x.id===meId)||{}).n||'')}"></label></p><p><label>${tt('อาชีพล่าสุด','Current class')}<br><select id="jc"><option value="">${tt('เลือกอาชีพ','Select class')}</option>${CLORDER.map(k=>`<option value="${k}">${CL[k][0]}</option>`).join('')}</select></label></p><p class="err" id="je"></p><button class="mini" onclick="joinSave()">${tt('บันทึก','Save')}</button>`);joinLock();
 }
 function joinLock(){
  const o=$('#ov');
@@ -1100,8 +1101,8 @@ async function joinSave(){
  if(!c){e.textContent=tt('กรุณาเลือกอาชีพ','Please select a class');return}
  const r=await sb.rpc('join_guest',{p_name:n,p_cls:c});
  if(r.error){e.textContent=r.error.message;return}
- meId=r.data;try{localStorage.setItem('ay_me',meId)}catch(x){}
- await load();await syncMe();$('#ov').hidden=true;render();toast(tt('เพิ่มชื่อในรายชื่อสมาชิกแล้ว','You are now on the member list'));
+ meId=r.data;try{sessionStorage.setItem('ay_joined','1')}catch(x){}try{localStorage.setItem('ay_me',meId)}catch(x){}
+ await load();await syncMe();$('#ov').classList.remove('lock');$('#ov').hidden=true;render();toast(tt('บันทึกชื่อและอาชีพแล้ว','Name and class saved'));
 }
 async function postLogin(){
  let ret=null;try{ret=JSON.parse(localStorage.getItem('ay_ret')||'null');localStorage.removeItem('ay_ret')}catch(e){}
@@ -1353,7 +1354,11 @@ setInterval(async()=>{
  if(page!=='au'||!sb||document.hidden||auReveal||auBusy)return;
  const ch=await auLoad();if(ch&&!auReveal&&!document.activeElement.matches('input,select'))render();
 },8000);
-const RT={'guild-league':['war','gl'],'gl':['war','gl'],'wars':['war','gl'],'war':['war','gl'],'overrun':['war','ov'],'woe':['war','ov'],'overrun-woe':['war','ov'],'war-plan':['wp'],'warplan':['wp'],'plan':['wp'],'search':['me'],'find':['me'],'leave':['lv'],'report-leave':['lv'],'trade':['tr'],'market':['tr'],'wanted':['tr','buy'],'wtb':['tr','buy'],'buy':['tr','buy'],'auction':['au'],'designed':['au'],'designed-auction':['au'],'designedauction':['au'],'designated-auction':['au'],'stats':['st'],'profile':['mem','pf'],'members':['mem','list'],'roster':['mem','list'],'class':['mem','cls'],'rename':['mem','rn']};
+const RT={home:['home'],'guild-league':['war','gl'],'gl':['war','gl'],'wars':['war','gl'],'war':['war','gl'],'overrun':['war','ov'],'woe':['war','ov'],'overrun-woe':['war','ov'],'war-plan':['wp'],'warplan':['wp'],'plan':['wp'],'search':['me'],'find':['me'],'leave':['lv'],'report-leave':['lv'],'trade':['tr'],'market':['tr'],'wanted':['tr','buy'],'wtb':['tr','buy'],'buy':['tr','buy'],'auction':['au'],'designed':['au'],'designed-auction':['au'],'designedauction':['au'],'designated-auction':['au'],'stats':['st'],'profile':['mem','pf'],'members':['mem','list'],'roster':['mem','list'],'class':['mem','cls'],'rename':['mem','rn']};
+function homeView(){
+ const L=[['/guild-league','⚔️','Guild League','Guild League'],['/overrun','🏰','Overrun / WoE','Overrun / WoE'],['/leave','📅','แจ้งลาวอร์','Report Leave'],['/auction','🃏','ประมูล','Auction'],['/trade','🔨','ซื้อ-ขาย','Trade'],['/members','👥','สมาชิก','Members'],['/stats','📊','สถิติกิลด์','Guild Stats']];
+ return `<div class="list"><h2 class="ttl">Ayothaya · Geffen-3</h2><p class="sub">${tt('ยินดีต้อนรับสู่กิลด์ เลือกเมนูที่ต้องการ','Welcome to the guild. Choose a menu.')}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">${L.map(([u,i,th,en])=>`<a class="mini" href="${u}" style="display:block;text-align:center;padding:20px 8px;text-decoration:none;color:inherit"><span style="font-size:28px">${i}</span><br>${tt(th,en)}</a>`).join('')}</div></div>`;
+}
 function routeFromUrl(){const n=x=>String(x||'').toLowerCase().replace(/[\s_]+/g,'-').replace(/^-+|-+$/g,'');let h='',seg='';try{h=decodeURIComponent(location.hash||'').replace(/^#\/?/,'');seg=decodeURIComponent(location.pathname).split('/').filter(Boolean)[0]||''}catch(e){}
  const r=RT[n(h)]||RT[n(seg)];if(!r)return false;page=r[0];if(page==='war')tab=r[1];if(page==='mem')msub=r[1];if(page==='tr'){tcat='all';tkind=r[1]==='buy'?'buy':'sell'}return true}
 const auRoute=()=>/^#(auction|designed-?auction)$/i.test(decodeURIComponent(location.hash))||/\/(auction|designed[-_ ]*auction)\/?$/i.test(decodeURIComponent(location.pathname));
